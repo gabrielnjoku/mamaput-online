@@ -1,0 +1,40 @@
+
+       SECTION 1 — STICKY NAVIGATION BAR
+       PROMPT USED: warm white #FFFDF7, dark brown logo, gold accents,
+       centered nav links with gold underline on hover, pill search bar,
+       hamburger on mobile, drop-shadow on scroll.
+
+       
+       SECTION 2 — HERO SECTION
+       PROMPT USED: full-width, min-height 40vh, cream #FFF8EE, CSS Grid
+       1fr 1fr split — left food image (object-fit cover) — right: heading
+       52px bold serif dark brown, subtext 18px warm gray, CTA button dark
+       red #8B0000 with hover lift. Mobile: stack vertically. 
+
+       
+       SECTION 3 — MAIN CONTENT (SIDEBAR + PRODUCT GRID)
+       PROMPT USED: sidebar 20% sticky warm beige #FFF3E0, category list
+       with gold active state. Product grid 80% white, repeat(4,1fr) gap
+       1.5rem, 12+ cards — image, name, qty, ₦ price, badge, Add to Cart
+       button. Mobile: 2-col grid, sidebar → horizontal scroll tabs.
+
+
+       SECTION 4 — STICKY FOOTER
+       PROMPT USED: warm beige #FFF3E0, 2px gold top border, dark brown
+       text, three columns: brand + tagline + copyright; quick links
+       (gold hover); social media with inline SVG icons (no CDN). Bottom
+       strip with legal links. Mobile: stack columns vertically.
+
+
+       SECTIONS CONSOLIDATED       
+       PROMPT USED:
+       You are a senior frontend developer doing a final integration pass.
+       Combine these four sections into a single complete index.html file:
+       1. Sticky Navigation Bar
+       2. Hero Section
+       3. Main Section (sidebar + product grid)
+       4. Sticky Footer
+       Requirements: valid HTML5, all CSS embedded, consistent colour
+       palette, Google Fonts (Playfair Display + Lato), sticky nav,
+       sticky footer, full responsiveness at 768px breakpoint.
+

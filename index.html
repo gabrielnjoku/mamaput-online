@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MamaPutOnline — Real Food. Real Taste.</title>
+
+  <!-- Google Fonts: Playfair Display (headings) + Lato (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Lato:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 
+       PROMPT USED:
+       You are a senior frontend developer doing a final integration pass.
+       Combine these four sections into a single complete index.html file:
+       1. Sticky Navigation Bar
+       2. Hero Section
+       3. Main Section (sidebar + product grid)
+       4. Sticky Footer
+       Requirements: valid HTML5, all CSS embedded, consistent colour
+       palette, Google Fonts (Playfair Display + Lato), sticky nav,
+       sticky footer, full responsiveness at 768px breakpoint.
+    */
+
+    /* ════════════════════════════════════════════════════════════════
+       ── GLOBAL COLOUR TOKENS ──────────────────────────────────────
+       --bg-1:      #FFFDF7   warm white (nav)
+       --bg-2:      #FFF8EE   cream (hero, page)
+       --bg-3:      #FFF3E0   warm beige (footer, sidebar)
+       --brown:     #3B1F0A   primary text / logo
+       --gold:      #D4A017   accent / borders / hover
+       --red:       #8B0000   CTA buttons
+       --brown-mid: #6B4C2A   body / subtext
+       --brown-lt:  #9A7050   muted text
+    */
+
+    /* VIBE NOTE: I kept every background in the warm cream/beige family
+       (#FFFDF7 → #FFF8EE → #FFF3E0) rather than going stark white or dark.
+       I want this page to feel like stepping into a sunlit kitchen — the kind
+       where the soup is already on the stove and someone's mum is in charge.
+       A cold white or dark theme would kill that warmth entirely. */
+
+    /* VIBE NOTE: The whole palette only has three real colours — cream,
+       dark brown (#3B1F0A), and gold (#D4A017) — plus dark red (#8B0000) as a
+       single action signal. This restraint is intentional. Nigerian celebration
+       aesthetics are rich, not garish. Ankara fabric and aso-oke headgear use
+       bold gold against dark, warm grounds. I wanted the same energy here. */
+
+    /* ── Reset & base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    /* VIBE NOTE: I chose Lato as the body font because it's humanist —
+       friendly without being childish. Paired with Playfair Display for
+       headings it gives me that contrast between warmth (body) and elegance
+       (headings) that I think suits a food brand anchored in cultural pride. */
+    body {
+      font-family: 'Lato', Arial, sans-serif;
+      font-size: 15px;
+      color: #3B1F0A;
+      background: #FFF8EE;
+      /* flex column so footer can stick to the viewport bottom without
+         needing position:fixed (which would cover content) */
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    img { display: block; max-width: 100%; }
+    a   { color: inherit; text-decoration: none; }
+    ul  { list-style: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ── Utility ─────────────────────────────────────────────────── */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+
+    /*
+       SECTION 1 — STICKY NAVIGATION BAR
+       PROMPT USED: warm white #FFFDF7, dark brown logo, gold accents,
+       centered nav links with gold underline on hover, pill search bar,
+       hamburger on mobile, drop-shadow on scroll.
+   */
+
+    /* VIBE NOTE: I made the nav sticky (not fixed) so it travels with
+       the document flow — this means it never obscures content by accident.
+       The drop-shadow only appears once the user scrolls; before that, the
+       gold bottom border alone separates it from the page. I didn't want a
+       permanent heavy shadow weighing down an otherwise light, airy design. */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: #FFFDF7;
+      border-bottom: 1.5px solid #D4A017;
+      transition: box-shadow .25s;
+    }
+    .nav.scrolled { box-shadow: 0 2px 20px rgba(59,31,10,.10); }
+
+    /* VIBE NOTE: Three-column grid (logo | links | search) keeps the nav
+       balanced and scannable. The logo anchors identity on the left, the
+       links float centrally (they ARE the product), and search lives on the
+       right as a utility — not the hero action, just a convenience. */
+    .nav__inner {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 0 32px;
+      height: 68px;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Logo */
+    .nav__logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    /* VIBE NOTE: I used Playfair Display for the logotype because it has
+       that old-world elegance — think Nigerian newspaper mastheads, suya joint
+       signboards painted by hand. It signals authenticity and cultural depth
+       without trying too hard. The "Online" suffix gets the gold treatment so
+       it reads as both a name and a brand promise in one breath. */
+    .nav__logo-text {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #3B1F0A;
+      letter-spacing: .01em;
+    }
+    .nav__logo-text span { color: #D4A017; }
+
+    /* Nav links */
+    .nav__links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+    /* VIBE NOTE: Uppercase + wide letter-spacing on nav links is a classic
+       editorial move. It makes the links feel intentional, not thrown on.
+       I didn't use gold for the default link colour — dark brown is easier
+       to read and more sophisticated. Gold only appears on hover, which
+       makes it feel like a reward for engagement rather than visual noise. */
+    .nav__links a {
+      font-size: 13px;
+      font-weight: 700;
+      color: #3B1F0A;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding-bottom: 3px;
+      border-bottom: 2px solid transparent;
+      transition: color .2s, border-color .2s;
+      white-space: nowrap;
+    }
+    .nav__links a:hover { color: #8B5A00; border-bottom-color: #D4A017; }
+
+    /* Search bar */
+    .nav__search { position: relative; display: flex; align-items: center; }
+    .nav__search-icon {
+      position: absolute;
+      left: 12px;
+      width: 16px; height: 16px;
+      color: #D4A017;
+      pointer-events: none;
+    }
+    /* VIBE NOTE: The pill shape (border-radius: 999px) on the search bar
+       is softer and friendlier than a rectangular input — it belongs in a food
+       context, not a business dashboard. The gold border keeps it on-brand
+       without screaming for attention. Expanding on focus is a small delight
+       that tells the user "yes, I see you, come right in." */
+    .nav__search input {
+      background: #FFFDF7;
+      border: 1.5px solid #D4A017;
+      border-radius: 999px;
+      padding: 7px 14px 7px 34px;
+      font-family: 'Lato', sans-serif;
+      font-size: 13px;
+      color: #3B1F0A;
+      width: 200px;
+      outline: none;
+      transition: box-shadow .2s, width .3s;
+    }
+    .nav__search input::placeholder { color: #B8935A; }
+    .nav__search input:focus {
+      box-shadow: 0 0 0 3px rgba(212,160,23,.18);
+      width: 230px;
+    }
+
+    /* Hamburger */
+    .nav__burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      background: none;
+      border: none;
+    }
+    /* VIBE NOTE: The hamburger animates into a proper × on open using
+       CSS transforms — no JavaScript needed for the animation itself. This
+       isn't just polish; it's a legibility signal. A persistent ☰ when the
+       menu is open is confusing. The × tells the user exactly how to escape. */
+    .nav__burger span {
+      display: block;
+      width: 22px; height: 2px;
+      background: #3B1F0A;
+      border-radius: 2px;
+      transition: transform .25s, opacity .25s;
+    }
+    .nav__burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav__burger.open span:nth-child(2) { opacity: 0; }
+    .nav__burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile drawer */
+    /* VIBE NOTE: I use max-height animation instead of display:none toggle
+       for the mobile drawer — it gives me a smooth slide-down effect that CSS
+       alone can animate. Jumping from hidden to visible is jarring on mobile;
+       the ease transition respects the user's sense of space and continuity. */
+    .nav__mobile {
+      display: none;
+      flex-direction: column;
+      background: #FFFDF7;
+      border-top: 1px solid #F0D9A0;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .32s ease;
+    }
+    .nav__mobile.open { max-height: 340px; }
+    .nav__mobile a {
+      font-size: 13px;
+      font-weight: 700;
+      color: #3B1F0A;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 14px 24px;
+      border-bottom: .5px solid #F0D9A0;
+      transition: background .15s;
+    }
+    .nav__mobile a:hover { background: #FDF2D8; }
+    .nav__mobile-search { padding: 12px 24px 16px; }
+    .nav__mobile-search input {
+      width: 100%;
+      background: #FFFDF7;
+      border: 1.5px solid #D4A017;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-family: 'Lato', sans-serif;
+      font-size: 13px;
+      color: #3B1F0A;
+      outline: none;
+    }
+    .nav__mobile-search input::placeholder { color: #B8935A; }
+
+
+    /* 
+       SECTION 2 — HERO SECTION
+       PROMPT USED: full-width, min-height 40vh, cream #FFF8EE, CSS Grid
+       1fr 1fr split — left food image (object-fit cover) — right: heading
+       52px bold serif dark brown, subtext 18px warm gray, CTA button dark
+       red #8B0000 with hover lift. Mobile: stack vertically. 
+      */
+
+    /* VIBE NOTE: I chose a 50/50 split hero deliberately — not a full-bleed
+       background image. Full-bleed looks cinematic but you lose the copy to
+       contrast battles. With the food on the left and copy on the right, both
+       get to breathe. The customer sees the food first (because we read left to
+       right and images grab the eye), then naturally moves to the words and
+       the CTA. It's a one-two punch — appetite, then action. */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 52vh;
+      background: #FFF8EE;
+    }
+
+    /* Left: image fills cell completely */
+    .hero__img {
+      position: relative;
+      overflow: hidden;
+      min-height: 320px;
+    }
+    /* VIBE NOTE: object-fit: cover is doing heavy lifting here — it means
+       I can swap any image URL and the layout never breaks. I also added a
+       subtle saturate boost (1.08) because food photography often looks a
+       touch flat once resized; the filter brings back that "fresh from the pot"
+       richness without oversaturating into unreality. */
+    .hero__img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: saturate(1.08) brightness(.97);
+      transition: transform .55s ease;
+    }
+    /* VIBE NOTE: The Ken Burns scale nudge on hover (1.03) is barely
+       perceptible — just enough to signal "this image is alive." I kept it
+       at 0.55s ease so it feels like slow, sensuous steam rising, not a
+       jumpy animation. Food should feel warm and patient, not reactive. */
+    .hero__img:hover img { transform: scale(1.03); }
+
+    /* VIBE NOTE: The gradient overlay on the right edge of the image fades
+       it into the cream background — this dissolves the hard column border and
+       makes the two halves feel like one continuous surface. Without it, the
+       image and the text panel look like two separate cards stapled together. */
+    .hero__img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, transparent 60%, #FFF8EE 100%);
+      pointer-events: none;
+    }
+
+    /* Right: text column */
+    /* VIBE NOTE: I gave the text column generous padding (56px top/bottom)
+       because white space IS a design element here. Nigerian mama-put culture
+       is about abundance — a packed bowl, a generous scoop. I want that feeling
+       to carry over into the layout; cramped copy would contradict the brand. */
+    .hero__text {
+      background: #FFF8EE;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 56px 48px 56px 40px;
+      gap: 22px;
+    }
+
+    /* Eyebrow pill */
+    /* VIBE NOTE: The eyebrow label ("Fresh orders daily · Enugu to your door")
+       is deliberately small and gold — it's a whisper before the shout of the H1.
+       Psychologically, it primes the reader with context (delivery, location)
+       so the big heading lands with more meaning. */
+    .hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #D4A017;
+      background: rgba(212,160,23,.10);
+      border: 1px solid rgba(212,160,23,.28);
+      border-radius: 999px;
+      padding: 5px 14px;
+    }
+
+    /* Main heading */
+    /* VIBE NOTE: Playfair Display at 52px with an 800 weight and tight
+       line-height (1.18) creates visual impact without needing a dark overlay
+       or bold colour. The font does the work. I also used clamp() so the
+       heading scales fluidly — it never looks crammed on a 13" laptop
+       or comically tiny on a 27" monitor. */
+    .hero__h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 800;
+      color: #3B1F0A;
+      line-height: 1.18;
+      max-width: 16ch;
+    }
+    /* VIBE NOTE: The gold <mark> on "Home," is the emotional anchor of the
+       whole page. "Home" is exactly what MamaPutOnline is selling — not just
+       food, but the feeling of mum's cooking. Gold is warmth, memory,
+       celebration. That one word in gold earns the whole colour choice. */
+    .hero__h1 mark { background: none; color: #D4A017; }
+
+    /* Sub-text */
+    /* VIBE NOTE: The sub-text uses a slightly desaturated warm brown (#6B4C2A)
+       rather than full dark brown. This creates a visual hierarchy — heading
+       shouts, subtext supports, it doesn't compete. Line-height 1.7 makes it
+       readable and relaxed; rushed line-spacing would feel anxious. */
+    .hero__sub {
+      font-size: 17px;
+      color: #6B4C2A;
+      line-height: 1.7;
+      max-width: 38ch;
+    }
+
+    /* Trust strip */
+    /* VIBE NOTE: The trust signals (rating, delivery time, recipe authenticity)
+       are placed BETWEEN the subtext and the CTA on purpose. They answer the
+       unspoken doubts before the customer has to ask. By the time eyes reach
+       the Order Now button, three objections have already been handled quietly. */
+    .hero__trust {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero__trust-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: #8B6240;
+      font-weight: 600;
+    }
+    .hero__trust-dot {
+      width: 1px; height: 16px;
+      background: #E5C97A;
+    }
+
+    /* CTA buttons */
+    /* VIBE NOTE: Dark red (#8B0000) is reserved exclusively for action —
+       the "Order Now" button and the price on product cards. Nothing else on
+       this page uses this colour. This makes every red element a visual shout:
+       "something happens when you touch this." Dilute it across decorative
+       elements and it loses that power entirely. */
+    .hero__cta-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #8B0000;
+      color: #fff;
+      font-family: 'Lato', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .03em;
+      padding: 14px 30px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s, background .2s;
+    }
+    /* VIBE NOTE: The -3px lift on hover makes the button feel physical —
+       like it's a real thing you could pick up off the table. The red shadow
+       underneath reinforces that depth. I want clicking "Order Now" to feel
+       decisive, not flat. Food ordering should feel exciting, not clinical. */
+    .btn-primary:hover {
+      background: #A80000;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(139,0,0,.28);
+    }
+    .btn-primary:active { transform: translateY(-1px); }
+    /* VIBE NOTE: The → arrow nudges right on hover — a micro-interaction
+       that costs nothing in code but adds a satisfying sense of forward motion,
+       like the order is already on its way. Small things remembered. */
+    .btn-primary .arrow { transition: transform .2s; }
+    .btn-primary:hover .arrow { transform: translateX(4px); }
+
+    /* VIBE NOTE: The ghost link ("View our menu") gives hesitant visitors
+       a lower-commitment option — they don't have to ORDER right now,
+       they can just browse. Removing this second option would increase
+       bounce rate; people need an offramp before they commit. */
+    .btn-ghost {
+      font-size: 14px;
+      color: #8B5A00;
+      font-weight: 700;
+      border-bottom: 1.5px solid #D4A017;
+      padding-bottom: 2px;
+      transition: color .18s;
+    }
+    .btn-ghost:hover { color: #3B1F0A; }
+
+
+    /* 
+       SECTION 3 — MAIN CONTENT (SIDEBAR + PRODUCT GRID)
+       PROMPT USED: sidebar 20% sticky warm beige #FFF3E0, category list
+       with gold active state. Product grid 80% white, repeat(4,1fr) gap
+       1.5rem, 12+ cards — image, name, qty, ₦ price, badge, Add to Cart
+       button. Mobile: 2-col grid, sidebar → horizontal scroll tabs.
+       */
+
+    /* VIBE NOTE: flex: 1 on .main is what makes the layout feel full —
+       it expands to fill whatever space sits between the sticky nav and
+       the footer. Without this, short menus leave awkward beige voids.
+       The page should always feel stocked, like a full buka counter. */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Section header */
+    /* VIBE NOTE: The gold bottom border on the menu section header mirrors
+       the nav's gold border — it creates a visual rhythm that signals "this is
+       an official boundary." Borders in gold feel like the brass trim on a
+       high-quality serving tray; they elevate without distracting. */
+    .main__header {
+      background: #FFF8EE;
+      border-bottom: 1.5px solid #D4A017;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .main__header h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #3B1F0A;
+    }
+    .main__header-badge {
+      font-size: 13px;
+      color: #8B6240;
+      background: rgba(212,160,23,.12);
+      border: 1px solid rgba(212,160,23,.3);
+      border-radius: 999px;
+      padding: 4px 14px;
+    }
+
+    /* Layout row */
+    .main__layout {
+      display: flex;
+      align-items: flex-start;
+      flex: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* ── Sidebar ── */
+    /* VIBE NOTE: I made the sidebar sticky (top: 68px — exactly the nav
+       height) so it stays in view as the customer scrolls through a long
+       product list. Without this, category navigation disappears above the
+       fold and the user has to scroll all the way back up just to switch
+       from Soups to Rice Dishes. Sticky sidebar = less friction = more orders. */
+    .sidebar {
+      width: 20%;
+      flex-shrink: 0;
+      background: #FFF3E0;
+      border-right: 1px solid #F0D9A0;
+      position: sticky;
+      top: 68px;
+      align-self: flex-start;
+      max-height: calc(100vh - 68px);
+      overflow-y: auto;
+      padding: 16px 0;
+    }
+    .sidebar__label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #B8935A;
+      padding: 0 16px 10px;
+      border-bottom: 1px solid #F0D9A0;
+      margin-bottom: 6px;
+    }
+    /* VIBE NOTE: The 3px left border accent on sidebar items is a classic
+       navigation pattern, but I paired it with a full gold background on the
+       active state rather than just a text colour change. Gold background +
+       white text = maximum legibility AND the most vivid use of our brand
+       accent. You always know exactly where you are in the menu. */
+    .sidebar__item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      background: none;
+      border: none;
+      border-left: 3px solid transparent;
+      padding: 11px 16px;
+      font-family: 'Lato', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #3B1F0A;
+      cursor: pointer;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background .18s, color .18s, border-color .18s;
+    }
+    .sidebar__item:hover {
+      background: rgba(212,160,23,.15);
+      color: #7A4800;
+      border-left-color: #D4A017;
+    }
+    .sidebar__item.active {
+      background: #D4A017;
+      color: #fff;
+      border-left-color: #A8800E;
+    }
+    .sidebar__count {
+      margin-left: auto;
+      font-size: 11px;
+      background: rgba(59,31,10,.1);
+      color: #3B1F0A;
+      border-radius: 999px;
+      padding: 1px 7px;
+      flex-shrink: 0;
+    }
+    .sidebar__item.active .sidebar__count {
+      background: rgba(255,255,255,.3);
+      color: #fff;
+    }
+    .sidebar__item svg { flex-shrink: 0; }
+
+    /* Mobile horizontal tabs */
+    /* VIBE NOTE: On mobile, a vertical sidebar would eat 20% of an already
+       narrow screen. I replaced it with a horizontally scrolling pill tab row —
+       same categories, same gold active state, but now it sits above the
+       content in a single line. The hidden scrollbar keeps it clean; the pill
+       shape makes the tabs feel native and tappable. */
+    .mob-tabs {
+      display: none;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 10px 16px;
+      background: #FFF3E0;
+      border-bottom: 1px solid #F0D9A0;
+      scrollbar-width: none;
+    }
+    .mob-tabs::-webkit-scrollbar { display: none; }
+    .mob-tab {
+      flex-shrink: 0;
+      background: none;
+      border: 1.5px solid #E5C97A;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: 'Lato', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #3B1F0A;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .18s, color .18s;
+    }
+    .mob-tab.active { background: #D4A017; color: #fff; border-color: #D4A017; }
+
+    /* Grid pane */
+    /* VIBE NOTE: The product grid gets a pure white background (#FFFFFF)
+       while the sidebar sits on warm beige (#FFF3E0). This contrast isn't
+       arbitrary — it mirrors how a physical buka works. The menu board (sidebar)
+       is in the ambient space; the food itself (cards) is on a clean surface
+       under good light. White makes the food imagery pop. Beige would muddy it. */
+    .grid-pane {
+      flex: 1;
+      background: #fff;
+      padding: 24px;
+      min-width: 0;
+    }
+    .grid-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .grid-meta__title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #3B1F0A;
+    }
+
+    /* Product grid */
+    /* VIBE NOTE: Four columns (repeat(4, 1fr)) on desktop keeps cards compact
+       enough to show multiple options at once — which is important for a food
+       menu where browsing and comparing is half the pleasure. A 2 or 3-column
+       grid would feel too sparse; 5+ would make images too small to be
+       appetising. Four is the sweet spot. */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    /* ── Product card ── */
+    /* VIBE NOTE: The 1px warm tan border (#F0E0C8) on each card is subtle
+       but essential — it defines the card boundary without introducing a harsh
+       grey line that would feel clinical. It's the colour of parchment, of a
+       handwritten recipe card. Combined with the 12px border-radius, the cards
+       feel friendly and premium at the same time. */
+    .card {
+      background: #fff;
+      border: 1px solid #F0E0C8;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    /* VIBE NOTE: The card hover lifts 5px and casts a warm brown shadow —
+       not a generic grey one. This is deliberate: brown shadows feel natural,
+       like the shade under a real object in warm light. The lift effect mimics
+       picking up a plate — it's tactile and appetising. No colour inversion, no
+       border flash; just a clean physical lift. Food should feel graspable. */
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 28px rgba(59,31,10,.12);
+    }
+    /* VIBE NOTE: aspect-ratio: 4/3 on the food image is an intentional
+       choice — it's the classic "landscape plate" proportion, wider than tall,
+       like a photo taken of a dish set out in front of you. 1:1 feels
+       like an Instagram thumbnail; 4:3 feels like a menu photograph. */
+    .card__img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      background: #F0E0C8;
+    }
+    /* VIBE NOTE: The discount badge lives at position: absolute top-right —
+       overlapping the image, not below it. This keeps the card layout clean
+       while making the offer feel urgent and contextual, like a sticker on
+       a market display. Gold on dark brown text is high contrast and on-brand. */
+    .card__badge {
+      position: absolute;
+      top: 8px; right: 8px;
+      background: #D4A017;
+      color: #3B1F0A;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .card__body {
+      padding: 11px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .card__name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #3B1F0A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* VIBE NOTE: The quantity label ("500ml bowl", "2 pieces") is a small
+       detail but it builds trust. Customers ordering online can't see the
+       portion; this tiny muted line answers "how much will I actually get?"
+       before they have to ask. Muted colour keeps it subordinate to the name. */
+    .card__qty { font-size: 11px; color: #9A7050; }
+    .card__price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin-top: 2px;
+    }
+    /* VIBE NOTE: Price in dark red (#8B0000) — same as the CTA button.
+       This is intentional colour psychology: red means "act now." The price
+       and the buy button share the same energy, creating a subconscious link
+       between seeing the number and wanting to press the button. */
+    .card__price { font-size: 14px; font-weight: 800; color: #8B0000; }
+    .card__price-old { font-size: 11px; color: #B8935A; text-decoration: line-through; }
+    /* VIBE NOTE: The Add to Cart button is full-width across the card base —
+       this maximises the tap target on mobile (crucial for a food ordering app)
+       and visually anchors the card. It doesn't compete with the food image
+       above it; it completes it, like a "take me home" sign at the market. */
+    .card__btn {
+      width: 100%;
+      background: #8B0000;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 9px 0;
+      font-family: 'Lato', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 9px;
+      transition: background .18s, transform .15s;
+    }
+    .card__btn:hover { background: #A80000; }
+    .card__btn:active { transform: scale(.97); }
+    /* VIBE NOTE: The green "Added!" flash on cart confirmation (#2E7D32) is
+       the one moment I allow a non-brand colour. Green = success, universally.
+       Using brand gold here would be ambiguous — "did it work?" Green removes
+       all doubt. It only lives for 1.4 seconds, then resets, keeping the
+       palette clean. A brief visitor from a different world. */
+    .card__btn.added { background: #2E7D32; }
+
+
+    /* 
+       SECTION 4 — STICKY FOOTER
+       PROMPT USED: warm beige #FFF3E0, 2px gold top border, dark brown
+       text, three columns: brand + tagline + copyright; quick links
+       (gold hover); social media with inline SVG icons (no CDN). Bottom
+       strip with legal links. Mobile: stack columns vertically.
+       */
+
+    /* VIBE NOTE: The footer uses the warmest background (#FFF3E0) of the
+       whole page — slightly deeper than the hero and nav. This gradual
+       temperature increase from top to bottom mirrors the experience of moving
+       through a space: entrance is bright, the further in you go the cosier it
+       gets. By the footer, you're in the back room, where the brand lives. */
+    .footer {
+      background: #FFF3E0;
+      border-top: 2px solid #D4A017;
+      margin-top: auto;
+    }
+
+    /* VIBE NOTE: The 2px gold top border on the footer is the page's full
+       stop — a confident, warm line that says "this is where the content ends
+       and the brand takes a bow." Thinner than 2px would be timid; thicker
+       would feel heavy-handed. 2px is the weight of intention. */
+    .footer__inner {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 0;
+      padding: 28px 32px 0;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* VIBE NOTE: I gave the brand column 1.4fr vs 1fr for the other two.
+       The brand deserves more horizontal space — it carries the logo, tagline,
+       and copyright. Equal thirds would make the logo text feel squeezed.
+       Asymmetry here reads as confidence, not inconsistency. */
+    .footer__col {
+      padding: 0 20px 24px;
+      border-right: 1px solid rgba(212,160,23,.22);
+    }
+    .footer__col:first-child { padding-left: 0; }
+    .footer__col:last-child  { border-right: none; padding-right: 0; }
+
+    .footer__col-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #D4A017;
+      margin-bottom: 14px;
+    }
+
+    /* Footer logo */
+    .footer__logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 9px;
+    }
+    .footer__logo-text {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #3B1F0A;
+    }
+    .footer__logo-text em { font-style: normal; color: #D4A017; }
+
+    /* VIBE NOTE: "Real Food. Real Taste." — I kept the tagline in italic
+       because it reads like a personal statement, spoken rather than printed.
+       It's the owner's voice, not a marketing department's. Italic carries
+       warmth and directness that upright text doesn't have. */
+    .footer__tagline { font-size: 13px; font-style: italic; color: #7A5030; margin-bottom: 10px; }
+    .footer__copy    { font-size: 11px; color: #B8935A; line-height: 1.7; }
+
+    /* Quick links */
+    /* VIBE NOTE: The animated gold dot (::before pseudo-element) on each
+       footer link scales up on hover instead of just changing colour. It's a
+       micro-interaction that costs almost nothing but makes the footer links
+       feel responsive and considered — like a gentle nod that says "yes,
+       I see you hovering, welcome." */
+    .footer__links { display: flex; flex-direction: column; gap: 9px; }
+    .footer__links a {
+      font-size: 13px;
+      font-weight: 700;
+      color: #3B1F0A;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color .18s;
+      padding-bottom: 1px;
+      border-bottom: 1.5px solid transparent;
+    }
+    .footer__links a::before {
+      content: '';
+      display: inline-block;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #D4A017;
+      flex-shrink: 0;
+      transition: transform .18s;
+    }
+    .footer__links a:hover { color: #D4A017; }
+    .footer__links a:hover::before { transform: scale(1.6); }
+
+    /* Social links */
+    /* VIBE NOTE: Every social icon is inline SVG — zero CDN dependency.
+       This is a performance and reliability choice: no external script to
+       block rendering, no icon font to flash unstyled. The SVGs inherit
+       currentColor, which means the gold hover transition applies to both
+       the icon and the label simultaneously with a single CSS rule. Clean. */
+    .footer__socials { display: flex; flex-direction: column; gap: 10px; }
+    .footer__socials a {
+      font-size: 13px;
+      font-weight: 700;
+      color: #3B1F0A;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      transition: color .18s;
+    }
+    .footer__socials a:hover { color: #D4A017; }
+    .footer__socials a svg { flex-shrink: 0; transition: transform .18s; }
+    .footer__socials a:hover svg { transform: scale(1.15); }
+
+    /* Bottom strip */
+    /* VIBE NOTE: The bottom strip carries legal links (Privacy, Terms,
+       Refund) in a subdued tone. I used a faint gold-tinted background to
+       separate it from the three-column body above without adding another
+       full border. It's the quiet footnote at the bottom of a menu — present
+       because it has to be, designed so it doesn't distract from the food. */
+    .footer__strip {
+      background: rgba(212,160,23,.10);
+      border-top: 1px solid rgba(212,160,23,.20);
+      text-align: center;
+      padding: 8px 32px;
+      font-size: 11px;
+      color: #9A7050;
+      letter-spacing: .03em;
+    }
+    .footer__strip a { color: #8B5A00; font-weight: 700; }
+    .footer__strip a:hover { color: #D4A017; }
+
+
+    /* ════════════════════════════════════════════════════════════════
+       RESPONSIVE — mobile breakpoint 768px
+       ════════════════════════════════════════════════════════════════ */
+
+    /* VIBE NOTE: I use a single breakpoint at 768px rather than a cascade
+       of breakpoints. This keeps the responsive logic easy to read and reason
+       about. Below 768px is phone/small tablet; above is everything else.
+       Most food ordering happens on phones — so mobile-first thinking
+       guided every layout decision from the start, not as an afterthought. */
+    @media (max-width: 768px) {
+
+      /* Nav: collapse to hamburger */
+      .nav__inner        { padding: 0 16px; }
+      .nav__links        { display: none; }
+      .nav__search       { display: none; }
+      .nav__burger       { display: flex; }
+      .nav__mobile       { display: flex; }
+
+      /* Hero: stack image above text */
+      .hero              { grid-template-columns: 1fr; }
+      .hero__img         { min-height: 240px; max-height: 55vw; }
+      /* On mobile the gradient rotates to fade bottom edge into the text below */
+      .hero__img::after  { background: linear-gradient(to bottom, transparent 70%, #FFF8EE 100%); }
+      .hero__text        { padding: 32px 20px 40px; align-items: center; text-align: center; }
+      .hero__h1          { max-width: 26ch; }
+      .hero__sub         { max-width: 44ch; }
+      .hero__trust, .hero__cta-row { justify-content: center; }
+
+      /* Main: sidebar → mobile tabs, grid → 2 columns */
+      .main__header      { padding: 14px 16px; }
+      .sidebar           { display: none; }
+      .mob-tabs          { display: flex; }
+      .main__layout      { flex-direction: column; }
+      .grid-pane         { padding: 14px; width: 100%; }
+      /* VIBE NOTE: Two columns on mobile keeps card images large enough to
+         actually look appetising. One column would be too slow to browse;
+         three would make images postage-stamp tiny. Two is the mobile sweet spot
+         for food imagery — you see the dish, you want it. */
+      .product-grid      { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+      /* Footer: stack columns */
+      .footer__inner     { grid-template-columns: 1fr; padding: 20px 16px 0; }
+      .footer__col       { border-right: none; border-bottom: 1px solid rgba(212,160,23,.18); padding: 0 0 18px; margin-bottom: 4px; }
+      .footer__col:last-child { border-bottom: none; }
+      .footer__strip     { padding: 8px 16px; }
+    }
+
+    /* Mid-range: 3 columns on tablet */
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- 
+       SECTION 1 — STICKY NAVIGATION BAR
+       PROMPT USED: sticky nav, warm white #FFFDF7, Playfair Display logo,
+       gold accents, centered links, pill search, hamburger on mobile.
+   -->
+  <header>
+    <nav class="nav" id="mainNav" role="navigation" aria-label="Main navigation">
+
+      <div class="nav__inner">
+
+        <!-- Logo with inline SVG bowl icon -->
+        <a href="#" class="nav__logo" aria-label="MamaPutOnline — home">
+          <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="17" cy="21" rx="12" ry="6.5" fill="#D4A017" opacity="0.18"/>
+            <path d="M5 19.5c0 5 5.373 9 12 9s12-4 12-9H5z" fill="#D4A017"/>
+            <path d="M5.5 19.5h23" stroke="#A8800E" stroke-width="1.1" stroke-linecap="round"/>
+            <path d="M8.5 19.5c0-4.5 2.5-9.5 8.5-11 6 1.5 8.5 6.5 8.5 11" fill="#FDF2D8" stroke="#D4A017" stroke-width="1.1"/>
+            <circle cx="13.5" cy="12.5" r="1.1" fill="#D4A017" opacity="0.7"/>
+            <circle cx="17"   cy="11"   r="1.1" fill="#D4A017" opacity="0.7"/>
+            <circle cx="20.5" cy="12.5" r="1.1" fill="#D4A017" opacity="0.7"/>
+            <rect x="14.5" y="27" width="5" height="2.5" rx="1.25" fill="#A8800E"/>
+            <rect x="13"   y="29.5" width="8" height="1.5" rx=".75" fill="#A8800E"/>
+          </svg>
+          <span class="nav__logo-text">MamaPut<span>Online</span></span>
+        </a>
+
+        <!-- Desktop links -->
+        <ul class="nav__links" role="list">
+          <li><a href="#hero">Home</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+
+        <!-- Desktop search -->
+        <div class="nav__search">
+          <svg class="nav__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="search" placeholder="Search meals…" aria-label="Search meals" />
+        </div>
+
+        <!-- Mobile hamburger -->
+        <button class="nav__burger" id="navBurger" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMobile">
+          <span></span><span></span><span></span>
+        </button>
+
+      </div>
+
+      <!-- Mobile drawer -->
+      <div class="nav__mobile" id="navMobile" role="menu">
+        <a href="#hero"    role="menuitem">Home</a>
+        <a href="#menu"    role="menuitem">Menu</a>
+        <a href="#about"   role="menuitem">About Us</a>
+        <a href="#contact" role="menuitem">Contact</a>
+        <div class="nav__mobile-search">
+          <input type="search" placeholder="Search meals…" aria-label="Search meals" />
+        </div>
+      </div>
+
+    </nav>
+  </header>
+
+
+  <!-- 
+       SECTION 2 — HERO SECTION
+       PROMPT USED: full-width split grid hero, cream #FFF8EE, left food
+       image object-fit cover, right Playfair Display heading, subtext,
+       trust strip, CTA dark red #8B0000 with hover lift. Mobile: stacked.
+       -->
+  <section class="hero" id="hero" aria-label="Hero — Taste of Home, Delivered Fresh Daily">
+
+    <!-- Left: food image -->
+    <div class="hero__img">
+      <img
+        src="https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=900&auto=format&fit=crop"
+        alt="Steaming bowl of rich Nigerian soup"
+        loading="eager"
+      />
+    </div>
+
+    <!-- Right: copy + CTA -->
+    <div class="hero__text">
+      <span class="hero__eyebrow">🔥 Fresh orders daily · Enugu to your door</span>
+      <h1 class="hero__h1">Taste of <mark>Home,</mark><br>Delivered Fresh Daily</h1>
+      <p class="hero__sub">
+        Authentic Nigerian soups, rice dishes, and proteins&nbsp;—
+        hot and ready, right to your door.
+      </p>
+      <div class="hero__trust">
+        <span class="hero__trust-item">⭐ 4.9 rating</span>
+        <span class="hero__trust-dot" aria-hidden="true"></span>
+        <span class="hero__trust-item">⚡ 30-min delivery</span>
+        <span class="hero__trust-dot" aria-hidden="true"></span>
+        <span class="hero__trust-item">🍲 100% Naija recipes</span>
+      </div>
+      <div class="hero__cta-row">
+        <a href="#menu" class="btn-primary" role="button">
+          Order Now <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="#menu" class="btn-ghost">View our menu</a>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- 
+       SECTION 3 — MAIN CONTENT (SIDEBAR + PRODUCT CARD GRID)
+       PROMPT USED: sidebar 20% sticky warm beige, category filter gold
+       active. Grid 80% white, 4 columns, 12+ cards. Mobile: 2 cols +
+       horizontal scroll tab bar replacing sidebar.
+       -->
+  <main class="main" id="menu">
+
+    <div class="main__header">
+      <h2>Our Menu</h2>
+      <span class="main__header-badge">16 items available</span>
+    </div>
+
+    <!-- Mobile category tabs (hidden on desktop) -->
+    <div class="mob-tabs" role="tablist" aria-label="Menu categories">
+      <button class="mob-tab active" data-cat="all"      role="tab">All Items</button>
+      <button class="mob-tab"        data-cat="soups"    role="tab">Soups</button>
+      <button class="mob-tab"        data-cat="rice"     role="tab">Rice Dishes</button>
+      <button class="mob-tab"        data-cat="proteins" role="tab">Proteins &amp; Extras</button>
+      <button class="mob-tab"        data-cat="sides"    role="tab">Sides &amp; Snacks</button>
+      <button class="mob-tab"        data-cat="drinks"   role="tab">Drinks</button>
+    </div>
+
+    <div class="main__layout">
+
+      <!-- Sticky sidebar (hidden on mobile) -->
+      <aside class="sidebar" aria-label="Menu categories">
+        <div class="sidebar__label">Browse by category</div>
+        <button class="sidebar__item active" data-cat="all">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          All Items <span class="sidebar__count">16</span>
+        </button>
+        <button class="sidebar__item" data-cat="soups">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M3 11h18v2a9 9 0 0 1-18 0v-2z"/><line x1="12" y1="22" x2="12" y2="24"/></svg>
+          Soups <span class="sidebar__count">7</span>
+        </button>
+        <button class="sidebar__item" data-cat="rice">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          Rice Dishes <span class="sidebar__count">2</span>
+        </button>
+        <button class="sidebar__item" data-cat="proteins">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Proteins &amp; Extras <span class="sidebar__count">3</span>
+        </button>
+        <button class="sidebar__item" data-cat="sides">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M5 20V8.2C5 7 6.2 6 7.4 6.4L17 9.5c.8.3 1.3 1 1.3 1.8V20"/><line x1="10" y1="20" x2="10" y2="12"/><line x1="14" y1="20" x2="14" y2="12"/></svg>
+          Sides &amp; Snacks <span class="sidebar__count">3</span>
+        </button>
+        <button class="sidebar__item" data-cat="drinks">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="2" x2="8" y2="22"/><path d="M8 7l8 3v5l-8 3"/></svg>
+          Drinks <span class="sidebar__count">1</span>
+        </button>
+      </aside>
+
+      <!-- Product grid pane -->
+      <div class="grid-pane">
+        <div class="grid-meta">
+          <span class="grid-meta__title" id="gridTitle">
+            All Items <span style="font-weight:400;color:#9A7050;font-size:13px;">(16)</span>
+          </span>
+        </div>
+        <div class="product-grid" id="productGrid" role="list"></div>
+      </div>
+
+    </div>
+  </main>
+
+
+  <!-- 
+       SECTION 4 — FOOTER
+       PROMPT USED: warm beige #FFF3E0, 2px gold top border, three
+       columns — brand/tagline/copyright; quick links; social SVG icons.
+       Bottom strip with legal links. Mobile: stack vertically.
+       -->
+  <footer class="footer" id="contact" role="contentinfo" aria-label="MamaPutOnline site footer">
+
+    <div class="footer__inner">
+
+      <!-- Col 1: Brand -->
+      <div class="footer__col">
+        <div class="footer__col-label">The Brand</div>
+        <div class="footer__logo" aria-label="MamaPutOnline">
+          <svg width="28" height="28" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="17" cy="21" rx="12" ry="6.5" fill="#D4A017" opacity="0.18"/>
+            <path d="M5 19.5c0 5 5.373 9 12 9s12-4 12-9H5z" fill="#D4A017"/>
+            <path d="M5.5 19.5h23" stroke="#A8800E" stroke-width="1.1" stroke-linecap="round"/>
+            <path d="M8.5 19.5c0-4.5 2.5-9.5 8.5-11 6 1.5 8.5 6.5 8.5 11" fill="#FDF2D8" stroke="#D4A017" stroke-width="1.1"/>
+            <circle cx="13.5" cy="12.5" r="1.1" fill="#D4A017" opacity="0.7"/>
+            <circle cx="17"   cy="11"   r="1.1" fill="#D4A017" opacity="0.7"/>
+            <circle cx="20.5" cy="12.5" r="1.1" fill="#D4A017" opacity="0.7"/>
+            <rect x="14.5" y="27" width="5" height="2.5" rx="1.25" fill="#A8800E"/>
+            <rect x="13"   y="29.5" width="8" height="1.5" rx=".75" fill="#A8800E"/>
+          </svg>
+          <span class="footer__logo-text">MamaPut<em>Online</em></span>
+        </div>
+        <p class="footer__tagline">"Real Food. Real Taste."</p>
+        <p class="footer__copy">
+          &copy; 2026 MamaPutOnline Ltd.<br>
+          All rights reserved.<br>
+          Made with ♥ in Nigeria.
+        </p>
+      </div>
+
+      <!-- Col 2: Quick Links -->
+      <div class="footer__col">
+        <div class="footer__col-label">Quick Links</div>
+        <ul class="footer__links">
+          <li><a href="#">Home</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#">FAQs</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 3: Social Media (all inline SVG — zero external CDN) -->
+      <div class="footer__col">
+        <div class="footer__col-label">Find Us Online</div>
+        <ul class="footer__socials">
+          <li>
+            <a href="#" aria-label="MamaPutOnline on Facebook">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
+              </svg>
+              Facebook
+            </a>
+          </li>
+          <li>
+            <a href="#" aria-label="MamaPutOnline on Instagram">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/>
+              </svg>
+              Instagram
+            </a>
+          </li>
+          <li>
+            <a href="#" aria-label="MamaPutOnline on X (Twitter)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+              </svg>
+              Twitter / X
+            </a>
+          </li>
+          <li>
+            <a href="#" aria-label="MamaPutOnline on TikTok">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.74a4.86 4.86 0 01-1.01-.05z"/>
+              </svg>
+              TikTok
+            </a>
+          </li>
+          <li>
+            <a href="#" aria-label="Chat with MamaPutOnline on WhatsApp">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+                <path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.553 4.122 1.522 5.857L.057 23.576a.75.75 0 00.916.932l5.878-1.437A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.726 9.726 0 01-4.952-1.353l-.354-.21-3.67.897.933-3.576-.23-.368A9.718 9.718 0 012.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/>
+              </svg>
+              WhatsApp Business
+            </a>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom strip -->
+    <div class="footer__strip">
+      Delivering authentic Nigerian flavours since 2020 &nbsp;·&nbsp;
+      <a href="#">Privacy Policy</a> &nbsp;·&nbsp;
+      <a href="#">Terms of Service</a> &nbsp;·&nbsp;
+      <a href="#">Refund Policy</a>
+    </div>
+
+  </footer>
+
+
+  <!-- ════════════════════════════════════════════════════════════════
+       JAVASCRIPT — nav scroll shadow · hamburger · category filter · cart
+       ════════════════════════════════════════════════════════════════ -->
+  <script>
+    /* ── 1. Nav drop-shadow on scroll ── */
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 8);
+    }, { passive: true });
+
+    /* ── 2. Hamburger toggle ── */
+    const burger    = document.getElementById('navBurger');
+    const mobileNav = document.getElementById('navMobile');
+    burger.addEventListener('click', () => {
+      const open = burger.classList.toggle('open');
+      mobileNav.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', open);
+    });
+    mobileNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        burger.classList.remove('open');
+        mobileNav.classList.remove('open');
+        burger.setAttribute('aria-expanded', false);
+      });
+    });
+
+
+    /* ── 3. Product data ── */
+    const products = [
+      { id:1,  name:'Egusi Soup',       cat:'soups',    qty:'500ml bowl',   price:2500, oldPrice:3000, badge:'Save 17%',
+        img:'https://images.unsplash.com/photo-1763048443535-1243379234e2?w=400&auto=format&fit=crop' },
+      { id:2,  name:'Ewedu Soup',       cat:'soups',    qty:'500ml bowl',   price:1800, oldPrice:null, badge:null,
+        img:'https://cdn.shopify.com/s/files/1/0067/1576/8885/files/ewedu-soup-ayayo-recipe-main-photo_1024x1024.jpg?w=400&auto=format&fit=crop' },
+      { id:3,  name:'Ora Soup',         cat:'soups',    qty:'500ml bowl',   price:2200, oldPrice:null, badge:null,
+        img:'https://foodtwiststores.com/wp-content/uploads/2025/09/Oha-beef.jpg?w=400&auto=format&fit=crop' },
+      { id:4,  name:'Edikaikong',       cat:'soups',    qty:'500ml bowl',   price:2800, oldPrice:3200, badge:'Save 13%',
+        img:'https://myfernandez.com/wp-content/uploads/2022/02/edi.png?w=400&auto=format&fit=crop' },
+      { id:5,  name:'Okazi Soup',       cat:'soups',    qty:'500ml bowl',   price:2400, oldPrice:null, badge:null,
+        img:'https://i.ytimg.com/vi/YGj46db49f8/hq720.jpg?w=400&auto=format&fit=crop' },
+      { id:6,  name:'Ogbono Soup',      cat:'soups',    qty:'500ml bowl',   price:2000, oldPrice:null, badge:null,
+        img:'https://cookingwithclaudy.com/wp-content/uploads/2023/02/20230120170559_IMG_1793-1.jpg?w=400&auto=format&fit=crop' },
+      { id:7,  name:'Okro Soup',        cat:'soups',    qty:'500ml bowl',   price:1900, oldPrice:2200, badge:'Best Seller',
+        img:'https://cheflolaskitchen.com/wp-content/uploads/2025/07/Okro-pepper-soup.jpg?w=400&auto=format&fit=crop' },
+      { id:8,  name:'Jollof Rice',      cat:'rice',     qty:'1 full plate', price:2500, oldPrice:null, badge:null,
+        img:'https://images.unsplash.com/photo-1653981608672-aea09b857b20?w=400&auto=format&fit=crop' },
+      { id:9,  name:'Fried Rice',       cat:'rice',     qty:'1 full plate', price:2500, oldPrice:2800, badge:'Save 11%',
+        img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&auto=format&fit=crop' },
+      { id:10, name:'Porridge Yam',     cat:'sides',    qty:'1 medium bowl',price:1500, oldPrice:null, badge:null,
+        img:'https://sisijemimah.com/wp-content/uploads/2016/01/Yam-Porridge.jpg?w=400&auto=format&fit=crop' },
+      { id:11, name:'Porridge Beans',   cat:'sides',    qty:'1 medium bowl',price:1200, oldPrice:null, badge:null,
+        img:'https://www.thepretendchef.com/wp-content/uploads/2016/03/pstn-1-2.jpg?w=400&auto=format&fit=crop' },
+      { id:12, name:'Fried Plantain',   cat:'sides',    qty:'2 pieces',     price:800,  oldPrice:null, badge:null,
+        img:'https://simshomekitchen.com/wp-content/uploads/2021/09/sweet-fried-plantains-500x500-1.jpg?w=400&auto=format&fit=crop' },
+      { id:13, name:'Abacha',           cat:'sides',    qty:'1 wrap',       price:1500, oldPrice:1800, badge:'Save 17%',
+        img:'https://images.squarespace-cdn.com/content/v1/614f831e90f08045038b4dae/9815f511-4260-41bc-a1bb-1c45c87d6381/Abacha.-Photo-Dailyfresheat-e1534627240972-1062x598.png?w=400&auto=format&fit=crop' },
+      { id:14, name:'Nkwobi',           cat:'proteins', qty:'1 portion',    price:3500, oldPrice:null, badge:null,
+        img:'https://assets.unileversolutions.com/recipes-v2/159354.jpg?w=400&auto=format&fit=crop' },
+      { id:15, name:'Fried Chicken',    cat:'proteins', qty:'2 pieces',     price:3000, oldPrice:3500, badge:'Save 14%',
+        img:'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=400&auto=format&fit=crop' },
+      { id:16, name:'Kpomo',            cat:'proteins', qty:'1 portion',    price:1500, oldPrice:null, badge:null,
+        img:'https://www.bellanaija.com/wp-content/uploads/2024/12/ZPBJCL1v-OY-HD-1000x600.jpg?w=400&auto=format&fit=crop' },
+    ];
+
+    const catLabels = {
+      all:'All Items', soups:'Soups', rice:'Rice Dishes',
+      proteins:'Proteins & Extras', sides:'Sides & Snacks', drinks:'Drinks'
+    };
+
+    function fmt(n) { return '\u20A6' + n.toLocaleString('en-NG'); }
+
+    /* ── 4. Render product cards ── */
+    function renderGrid(cat) {
+      const grid  = document.getElementById('productGrid');
+      const title = document.getElementById('gridTitle');
+      const items = cat === 'all' ? products : products.filter(p => p.cat === cat);
+      title.innerHTML = catLabels[cat] +
+        ` <span style="font-weight:400;color:#9A7050;font-size:13px;">(${items.length})</span>`;
+      grid.innerHTML = items.map(p => `
+        <article class="card" role="listitem" aria-label="${p.name}">
+          <img class="card__img" src="${p.img}" alt="${p.name}" loading="lazy"
+               onerror="this.style.background='#F0E0C8';this.removeAttribute('src')">
+          ${p.badge ? `<span class="card__badge">${p.badge}</span>` : ''}
+          <div class="card__body">
+            <div class="card__name" title="${p.name}">${p.name}</div>
+            <div class="card__qty">${p.qty}</div>
+            <div class="card__price-row">
+              <span class="card__price">${fmt(p.price)}</span>
+              ${p.oldPrice ? `<span class="card__price-old">${fmt(p.oldPrice)}</span>` : ''}
+            </div>
+            <button class="card__btn" data-id="${p.id}" aria-label="Add ${p.name} to cart">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                <line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/>
+              </svg>
+              Add to Cart
+            </button>
+          </div>
+        </article>
+      `).join('');
+      grid.querySelectorAll('.card__btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          btn.classList.add('added');
+          btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Added!`;
+          setTimeout(() => {
+            btn.classList.remove('added');
+            btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></svg> Add to Cart`;
+          }, 1400);
+        });
+      });
+    }
+
+    /* ── 5. Category filter — sidebar + mobile tabs in sync ── */
+    function setCategory(cat) {
+      document.querySelectorAll('.sidebar__item').forEach(b =>
+        b.classList.toggle('active', b.dataset.cat === cat));
+      document.querySelectorAll('.mob-tab').forEach(b =>
+        b.classList.toggle('active', b.dataset.cat === cat));
+      renderGrid(cat);
+    }
+    document.querySelectorAll('.sidebar__item').forEach(btn =>
+      btn.addEventListener('click', () => setCategory(btn.dataset.cat)));
+    document.querySelectorAll('.mob-tab').forEach(btn =>
+      btn.addEventListener('click', () => setCategory(btn.dataset.cat)));
+
+    renderGrid('all');
+  </script>
+
+</body>
+</html>
